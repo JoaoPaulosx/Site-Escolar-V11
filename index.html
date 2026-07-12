@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduBank PR - Sistema Escolar Integrado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        :root {
+            --primary: #0f172a;
+            --seed-blue: #0284c7;
+            --success: #16a34a;
+            --danger: #ef4444;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+            --pix-color: #32bcad;
+            --warning: #f59e0b;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .hidden { display: none !important; }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            position: relative;
+            transition: background 0.2s;
+        }
+        .icon-btn:hover { background: #e2e8f0; }
+        .badge-count {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        h2 { color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        h3 { font-size: 1.1rem; margin: 20px 0 10px; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+
+        .profile-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--seed-blue);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .profile-avatar:hover { transform: scale(1.05); }
+
+        .profile-info h4 { font-size: 1.1rem; color: var(--primary); }
+        .profile-info p { font-size: 0.85rem; color: #64748b; }
+
+        .settings-nav {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        .tab-btn {
+            padding: 6px 12px;
+            background: #e2e8f0;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: var(--text);
+            white-space: nowrap;
+            width: auto;
+            margin: 0;
+        }
+        .tab-btn.active { background: var(--seed-blue); color: white; border-color: var(--seed-blue); }
+
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.9rem; }
+        input, select, textarea {
+            width: 100%; padding: 10px; border: 1px solid var(--border);
+            border-radius: 6px; font-size: 1rem; background: #fff;
+        }
+        input:focus, select:focus, textarea:focus { outline: 2px solid var(--seed-blue); }
+
+        button {
+            width: 100%; padding: 12px; background-color: var(--seed-blue);
+            color: white; border: none; border-radius: 6px; font-size: 1rem;
+            font-weight: bold; cursor: pointer; transition: opacity 0.2s; margin-top: 5px;
+        }
+        button:hover { opacity: 0.9; }
+        button.logout-btn { background-color: #64748b; margin-top: 25px; }
+        button.btn-danger { background-color: var(--danger); }
+        button.pix-btn { background-color: var(--pix-color); margin-top: 10px; }
+        button.btn-secondary { background: #cbd5e1; color: var(--primary); }
+
+        /* BANCO CARDS */
+        .network-card {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white; padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px;
+            border: 1px solid #475569;
+        }
+        .network-amount { font-size: 2.2rem; font-weight: bold; margin-top: 5px; color: #38bdf8; }
+        
+        .balance-card {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white; padding: 25px; border-radius: 10px; text-align: center; margin-bottom: 20px;
+        }
+        .balance-amount { font-size: 2.8rem; font-weight: bold; margin-top: 5px; color: #2dd4bf; }
+
+        .items-list {
+            list-style: none; max-height: 200px; overflow-y: auto;
+            border: 1px solid var(--border); border-radius: 6px; margin-bottom: 15px;
+        }
+        .list-item {
+            padding: 12px; border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center;
+        }
+        .list-item:last-child { border-bottom: none; }
+
+        .contacts-container { display: flex; gap: 8px; overflow-x: auto; padding: 5px 0 12px; }
+        .contact-bubble {
+            background: #e2e8f0; padding: 6px 12px; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+            transition: background 0.2s; border: 1px solid #cbd5e1;
+        }
+        .contact-bubble:hover { background: #cbd5e1; }
+
+        .sub-screen { background: #f8fafc; border: 1px solid var(--border); padding: 20px; border-radius: 10px; margin-top: 20px; margin-bottom: 20px; }
+        .badge { padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; color: white; }
+        .badge-admin { background: #db2777; }
+        .badge-prof { background: #8b5cf6; }
+        .badge-aluno { background: #06b6d4; }
+        .hint { font-size: 0.8rem; color: #64748b; text-align: center; margin-top: 15px; line-height: 1.4; }
+
+        .time-badge { font-size: 0.75rem; font-weight: bold; color: white; background: var(--warning); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 2px; }
+
+        .image-viewer-modal {
+            position: fixed; top:0; left:0; width:100vw; height:100vh;
+            background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);
+            z-index: 9999; display: flex; align-items: center; justify-content: center;
+            cursor: zoom-out; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .image-viewer-modal.active { opacity: 1; pointer-events: auto; }
+        .image-viewer-content {
+            max-width: 85%; max-height: 85%; border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 4px solid #fff; transform: scale(0.9); transition: transform 0.3s ease;
+        }
+        .image-viewer-modal.active .image-viewer-content { transform: scale(1); }
+
+        .poll-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .poll-option-wrapper { margin-top: 10px; cursor: pointer; }
+        .poll-bar-bg { background: #e2e8f0; border-radius: 6px; position: relative; height: 35px; overflow: hidden; display: flex; align-items: center; padding: 0 10px; }
+        .poll-bar-fill { background: #bae6fd; position: absolute; left: 0; top: 0; height: 100%; width: 0%; transition: width 0.5s ease; z-index: 1; }
+        .poll-text-info { position: relative; z-index: 2; display: flex; justify-content: space-between; width: 100%; font-size: 0.9rem; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <!-- LIGHTBOX / ZOOM DA FOTO DE PERFIL -->
+    <div id="image-viewer" class="image-viewer-modal" onclick="closeImageViewer()">
+        <img src="" id="image-viewer-img" class="image-viewer-content">
+    </div>
+
+    <!-- 1. TELA DE LOGIN INSTITUCIONAL -->
+    <div id="login-screen" class="container">
+        <h2>✨ Conectar ao EduBank PR</h2>
+        <p style="text-align: center; font-size: 0.9rem; margin-bottom: 20px; color:#64748b;">Use suas credenciais @escola.pr.gov.br</p>
+        
+        <form id="login-form">
+            <div class="form-group">
+                <label for="email">E-mail Institucional</label>
+                <input type="email" id="email" required placeholder="exemplo@escola.pr.gov.br">
+            </div>
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" required placeholder="Sua senha">
+            </div>
+            <button type="submit">Entrar com Login Único</button>
+        </form>
+        
+        <div class="hint">
+            <strong>🔑 Contas de Teste Liberadas:</strong><br>
+            • <b>👑 Super Admin:</b> <code>joao.paulo.lima23@escola.pr.gov.br</code> (senha: <code>admin123</code>)<br>
+            • <b>Docente:</b> <code>carlos.silva@escola.pr.gov.br</code> (senha: <code>123</code>)<br>
+            • <b>Aluno 1:</b> <code>ana.oliveira@escola.pr.gov.br</code> (senha: <code>123</code>)
+        </div>
+    </div>
+
+    <!-- 2. PAINEL SUPER ADMIN -->
+    <div id="admin-screen" class="container hidden">
+        <div class="panel-header">
+            <h2>⚙️ Painel Master</h2>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleSection('admin-notifications')">🔔<span class="badge-count" id="admin-notif-count">0</span></button>
+                <button class="icon-btn" onclick="toggleSettingsSection('admin')">⚙️</button>
+            </div>
+        </div>
+        
+        <div class="profile-box">
+            <div class="profile-avatar" id="admin-avatar-txt">J</div>
+            <div class="profile-info">
+                <h4 id="admin-name">Joao Paulo Lima</h4>
+                <p id="admin-email">joao.paulo.lima23@escola.pr.gov.br</p>
+                <span class="badge badge-admin">Acesso Total 100%</span>
+            </div>
+        </div>
+
+        <!-- MUDANÇA: Contador global na Home -->
+        <div class="network-card">
+            <div>🌍 Total de Pontos Ativos da Rede Escolar</div>
+            <div class="network-amount global-network-counter">0 pts</div>
+        </div>
+
+        <div id="admin-notifications" class="sub-screen hidden">
+            <h3>🔔 Central de Notificações</h3>
+            <ul class="items-list" id="admin-notif-list"></ul>
+            <button class="btn-secondary" onclick="clearNotifs()">Limpar Notificações</button>
+        </div>
+
+        <div id="admin-settings-box" class="settings-box hidden"></div>
+
+        <h3>📜 Histórico Geral de Auditoria (Todas as Transações)</h3>
+        <ul class="items-list" id="admin-global-history"></ul>
+
+        <button class="logout-btn" onclick="logout()">Sair da Conta</button>
+    </div>
+
+    <!-- 3. PAINEL DO PROFESSOR -->
+    <div id="teacher-screen" class="container hidden">
+        <div class="panel-header">
+            <h2>👨‍🏫 Área Docente</h2>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleSection('teacher-notifications')">🔔<span class="badge-count" id="teacher-notif-count">0</span></button>
+                <button class="icon-btn" onclick="toggleSettingsSection('teacher')">⚙️</button>
+            </div>
+        </div>
+        
+        <div class="profile-box">
+            <div class="profile-avatar" id="teacher-avatar-txt">P</div>
+            <div class="profile-info">
+                <h4 id="teacher-name">Nome Professor</h4>
+                <p id="teacher-email">email@escola.pr.gov.br</p>
+                <span class="badge badge-prof">Professor(a)</span>
+            </div>
+        </div>
+
+        <!-- MUDANÇA: Contador global na Home -->
+        <div class="network-card">
+            <div>🌍 Total de Pontos Ativos da Rede Escolar</div>
+            <div class="network-amount global-network-counter">0 pts</div>
+        </div>
+
+        <div id="teacher-notifications" class="sub-screen hidden">
+            <h3>🔔 Central de Notificações</h3>
+            <ul class="items-list" id="teacher-notif-list"></ul>
+            <button class="btn-secondary" onclick="clearNotifs()">Limpar Notificações</button>
+        </div>
+
+        <div id="teacher-settings-box" class="settings-box hidden"></div>
+        
+        <form id="transfer-form">
+            <h3>💸 Lançar e Bonificar Pontos</h3>
+            <div class="form-group">
+                <label for="select-student">Selecione o Aluno Destinatário:</label>
+                <select id="select-student" required></select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="points-amount">Pontuação:</label>
+                    <input type="number" id="points-amount" min="1" required placeholder="Ex: 25">
+                </div>
+                <div class="form-group">
+                    <label for="transfer-reason">Critério/Atividade:</label>
+                    <input type="text" id="transfer-reason" required placeholder="Ex: Nota da Prova">
+                </div>
+            </div>
+            <button type="submit" style="background: var(--success)">Efetuar Depósito</button>
+        </form>
+
+        <button class="logout-btn" onclick="logout()">Sair da Conta</button>
+    </div>
+
+    <!-- 4. PAINEL DO ALUNO -->
+    <div id="student-screen" class="container hidden">
+        <div class="panel-header">
+            <h2>🎒 Área do Aluno</h2>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleSection('student-notifications')">🔔<span class="badge-count" id="student-notif-count">0</span></button>
+                <button class="icon-btn" onclick="toggleSettingsSection('student')">⚙️</button>
+            </div>
+        </div>
+        
+        <div class="profile-box">
+            <div class="profile-avatar" id="student-avatar-txt">A</div>
+            <div class="profile-info">
+                <h4 id="student-name">Nome Aluno</h4>
+                <p id="student-email">email@escola.pr.gov.br</p>
+                <span class="badge badge-aluno">Estudante</span>
+            </div>
+        </div>
+
+        <!-- MUDANÇA: Contador global na Home -->
+        <div class="network-card">
+            <div>🌍 Total de Pontos Ativos da Rede Escolar</div>
+            <div class="network-amount global-network-counter">0 pts</div>
+        </div>
+
+        <div id="student-settings-box" class="settings-box hidden"></div>
+
+        <!-- SEÇÃO INTERATIVA: VOTAÇÕES ATIVAS DO COLEGIO -->
+        <div id="student-poll-box" style="background: #f8fafc; border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong style="color: var(--primary); font-size: 0.95rem; display:block; margin-bottom: 8px;">🗳️ Urna Eleitoral e Votações do Colégio</strong>
+            <div id="student-active-polls-list">
+                <p style="font-size:0.85rem; color:#64748b;">Nenhuma votação ocorrendo no momento.</p>
+            </div>
+        </div>
+
+        <!-- COMPONENTE: PIX ENTRE ALUNOS -->
+        <form id="student-pix-form" style="background: #f0fdfa; padding: 15px; border-radius: 8px; border: 1px solid #99f6e4; margin-bottom: 20px;">
+            <strong style="color: #0d9488; font-size: 0.95rem; display:block; margin-bottom: 5px;">📱 Transferência via Pix Escolar</strong>
+            
+            <label style="color:#115e59; font-size:0.8rem;">Contatos Recentes:</label>
+            <div class="contacts-container" id="pix-saved-contacts">
+                <span class="contact-bubble" style="color:#64748b; background:#f1f5f9;">Nenhum e-mail salvo</span>
+            </div>
+
+            <div class="form-group">
+                <label for="pix-target-email" style="color: #115e59;">E-mail do Colega (Chave Pix):</label>
+                <input type="email" id="pix-target-email" required placeholder="colega@escola.pr.gov.br">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pix-amount" style="color: #115e59;">Quantidade:</label>
+                    <input type="number" id="pix-amount" min="1" required placeholder="Ex: 10">
+                </div>
+                <div class="form-group">
+                    <label for="pix-reason" style="color: #115e59;">Mensagem:</label>
+                    <input type="text" id="pix-reason" placeholder="Ex: Trabalho de Geografia">
+                </div>
+            </div>
+            <button type="submit" class="pix-btn">Enviar Pix ⚡</button>
+        </form>
+
+        <h3>📜 Extrato Técnico de Movimentações</h3>
+        <ul class="items-list" id="student-history-list"></ul>
+
+        <button class="logout-btn" onclick="logout()">Sair da Conta</button>
+    </div>
+
+    <!-- ELEMENTO TEMPLATE ESCONDIDO PARA RENDERIZAÇÃO VIA SCRIPT -->
+    <div id="settings-template" class="hidden">
+        <div class="sub-screen" style="border: 2px solid var(--seed-blue);">
+            <div class="settings-nav">
+                <button class="tab-btn active" onclick="switchSettingTab('tab-profile', this)">👤 Perfil</button>
+                <button class="tab-btn adm-btn hidden" onclick="switchSettingTab('tab-users', this)">👥 Contas</button>
+                <button class="tab-btn adm-btn hidden" onclick="switchSettingTab('tab-economy', this)">📊 Economia</button>
+                <button class="tab-btn staff-btn hidden" onclick="switchSettingTab('tab-broadcast', this)">📢 Notificar</button>
+                <button class="tab-btn adm-btn hidden" onclick="switchSettingTab('tab-polls-admin', this)">🗳️ Votações</button>
+                <button class="tab-btn" onclick="switchSettingTab('tab-events', this)">📅 Eventos</button>
+            </div>
+
+            <!-- ABA 1: PERFIL -->
+            <div id="tab-profile" class="tab-content">
+                <!-- MUDANÇA: Exibição do Saldo do Aluno reposicionado aqui dentro -->
+                <div id="profile-student-balance-box" class="hidden" style="margin-bottom: 15px;">
+                    <div class="balance-card" style="padding:15px; margin-bottom:10px;">
+                        <span style="font-size:0.85rem; opacity:0.9;">Seu Saldo Individual Reservado</span>
+                        <div class="balance-amount" id="tab-student-balance-val" style="font-size:2.2rem;">0 pts</div>
+                    </div>
+                </div>
+                <div style="background: #fff; padding: 12px; border-radius: 6px; border:1px solid var(--border); margin-bottom:15px;">
+                    <label>🖼️ <b>Foto de Perfil simulada:</b></label>
+                    <input type="text" id="avatar-url-input" placeholder="Cole o link de uma imagem da internet" style="padding:6px; margin-bottom:10px;">
+                    <button onclick="saveLocalAvatar()" style="background:var(--success); padding:8px; font-size:0.9rem;">Salvar Foto de Perfil</button>
+                </div>
+            </div>
+
+            <!-- ABA 2: GERENCIAR CONTAS -->
+            <div id="tab-users" class="tab-content hidden">
+                <form onsubmit="adminCreateUserEvent(event)">
+                    <strong style="font-size: 0.85rem; display:block; margin-bottom: 5px;">➕ Cadastrar Novo Membro</strong>
+                    <div class="form-group"><input type="email" id="tab-new-email" required placeholder="E-mail (@escola.pr.gov.br)" style="padding:6px;"></div>
+                    <div class="form-row">
+                        <input type="password" id="tab-new-password" required placeholder="Senha" style="padding:6px;">
+                        <select id="tab-new-role" required style="padding:6px;">
+                            <option value="student">Aluno</option>
+                            <option value="teacher">Professor</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <button type="submit" style="background: var(--success); padding:6px; font-size:0.9rem; margin-top:5px;">Salvar no Colégio</button>
+                </form>
+                <h4 style="font-size:0.85rem; margin: 10px 0 5px;">👥 Lista de Membros:</h4>
+                <ul class="items-list" id="tab-users-list" style="max-height:130px;"></ul>
+            </div>
+
+            <!-- ABA 3: ECONOMIA -->
+            <div id="tab-economy" class="tab-content hidden">
+                <div style="background:#0f172a; padding:15px; border-radius:6px; color:white; margin-bottom:15px; text-align:center;">
+                    <span style="font-size:0.8rem; color:#94a3b8; font-weight:bold;">🪙 SALDO DO COFRE DA ADMINISTRAÇÃO</span>
+                    <div style="font-size:2rem; font-weight:bold; color:#38bdf8; margin-top:5px;" id="economy-total-points">0 pts</div>
+                </div>
+
+                <!-- SEÇÃO 1: SOLICITAR INJEÇÃO GLOBAL (AGORA SÓ VIA VOTAÇÃO) -->
+                <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--border); margin-bottom:15px;">
+                    <strong style="font-size:0.85rem; display:block; margin-bottom:2px; color:var(--primary);">🌍 Propor Expansão Monetária Escolar</strong>
+                    <p style="font-size:0.75rem; color:#64748b; margin-bottom:10px;">A injeção de pontos precisa ser aceita pela maioria da escola através de um plebiscito automático.</p>
+                    <div class="form-row">
+                        <input type="number" id="eco-add-global-amount" min="1" placeholder="Qtd Pontos" style="padding:6px; font-size:0.9rem;">
+                        <button onclick="adminProposeGlobalPoints()" style="background:var(--warning); margin:0; padding:6px; color: #000;">Abrir Votação 🗳️</button>
+                    </div>
+                </div>
+
+                <!-- SEÇÃO 2: TRANSFERIR DO SALDO DO ADMIN PARA UM ALUNO -->
+                <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid var(--border);">
+                    <strong style="font-size:0.85rem; display:block; margin-bottom:8px;">⚡ Enviar Saldo para um Aluno Específico</strong>
+                    <div class="form-group">
+                        <select id="eco-target-user" style="padding:6px; font-size:0.9rem;"></select>
+                    </div>
+                    <div class="form-row">
+                        <input type="number" id="eco-add-amount" min="1" placeholder="Qtd Pontos" style="padding:6px; font-size:0.9rem;">
+                        <button onclick="adminInjectPoints()" style="background:var(--success); margin:0; padding:6px;">Transferir 🪙</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 4: BROADCAST -->
+            <div id="tab-broadcast" class="tab-content hidden">
+                <strong style="font-size:0.85rem; display:block; margin-bottom:5px;">📢 Enviar Alerta Direto</strong>
+                <div class="form-group"><select id="bc-target-user" style="padding:6px;"></select></div>
+                <div class="form-group"><textarea id="bc-message" placeholder="Escreva a mensagem oficial aqui..." rows="2" style="padding:6px;"></textarea></div>
+                <button onclick="adminSendBroadcast()" style="padding:8px; font-size:0.9rem;">Disparar Alerta ⚡</button>
+            </div>
+
+            <!-- ABA 5: VOTAÇÕES -->
+            <div id="tab-polls-admin" class="tab-content hidden">
+                <strong style="font-size:0.85rem; display:block; margin-bottom:8px;">📊 Abrir Nova Enquete Convencional</strong>
+                <div class="form-group">
+                    <input type="text" id="poll-question" placeholder="Ex: Qual o tema da feira de ciências?" style="padding:6px;">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="poll-options" placeholder="Opção A, Opção B" style="padding:6px;">
+                </div>
+                <button onclick="adminCreateCustomPoll()" style="background:var(--success); padding:8px; font-size:0.9rem;">Lançar Votação</button>
+                
+                <h4 style="font-size:0.85rem; margin-top:15px; margin-bottom:5px;">Controle de Votações Ativas/Leilões:</h4>
+                <div id="admin-polls-management-list" style="max-height:120px; overflow-y:auto;"></div>
+            </div>
+
+            <!-- ABA 6: EVENTOS -->
+            <div id="tab-events" class="tab-content hidden">
+                <div id="admin-event-creation-panel" class="hidden" style="background:#fff; padding:12px; border:1px solid var(--border); border-radius:6px; margin-bottom:15px;">
+                    <strong style="font-size:0.85rem; display:block; margin-bottom:8px; color:var(--seed-blue);">📅 Agendar Novo Evento Escolar</strong>
+                    <div class="form-group"><input type="text" id="event-title" placeholder="Título do Evento" style="padding:6px;"></div>
+                    <div class="form-row">
+                        <input type="date" id="event-date" style="padding:6px;">
+                        <input type="text" id="event-desc" placeholder="Breve descrição..." style="padding:6px;">
+                    </div>
+                    <button onclick="adminCreateEvent()" style="background:var(--success); padding:6px; font-size:0.9rem; margin-top:8px;">Publicar Evento</button>
+                </div>
+                <h4 style="font-size:0.9rem; margin-bottom:8px;">📅 Mural de Eventos do Colégio:</h4>
+                <div id="global-events-mural-list" style="max-height:200px; overflow-y:auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de dados simulado inicial
+        const defaultDatabase = {
+            "joao.paulo.lima23@escola.pr.gov.br": { role: "admin", pass: "admin123", balance: 1000, avatar: "" },
+            "carlos.silva@escola.pr.gov.br": { role: "teacher", pass: "123", avatar: "" },
+            "ana.oliveira@escola.pr.gov.br": { role: "student", pass: "123", balance: 150, avatar: "" },
+            "pedro.santos@escola.pr.gov.br": { role: "student", pass: "123", balance: 100, avatar: "" }
+        };
+
+        if (!localStorage.getItem('edu_users')) {
+            localStorage.setItem('edu_users', JSON.stringify(defaultDatabase));
+            localStorage.setItem('edu_history', JSON.stringify([]));
+            localStorage.setItem('edu_notifications', JSON.stringify([]));
+            localStorage.setItem('edu_polls', JSON.stringify([]));
+            localStorage.setItem('edu_events', JSON.stringify([]));
+        }
+
+        let sessionUser = null;
+
+        // Loop de verificação assíncrona (A cada 3 segundos atualiza as interfaces e votações expiradas)
+        setInterval(() => {
+            if (sessionUser) {
+                checkPollsExpiration();
+                updateGlobalCounters();
+                if (sessionUser.role === 'student') renderStudentPolls();
+                renderAdminPolls();
+            }
+        }, 3000);
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim().toLowerCase();
+            const pass = document.getElementById('password').value;
+            const users = JSON.parse(localStorage.getItem('edu_users'));
+
+            if (users[email] && users[email].pass === pass) {
+                sessionUser = { email: email, ...users[email], name: convertEmailToName(email) };
+                initSystem();
+            } else {
+                alert('E-mail ou senha incorretos.');
+            }
+        });
+
+        function convertEmailToName(email) {
+            let prefix = email.split('@')[0].replace(/\d+$/, ''); 
+            return prefix.split('.').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+        }
+
+        function initSystem() {
+            document.getElementById('login-screen').classList.add('hidden');
+            
+            // Exibir a tela correspondente ao papel
+            const role = sessionUser.role;
+            document.getElementById(`${role}-screen`).classList.remove('hidden');
+            
+            // Alimentar dados estáticos do cabeçalho
+            const nameElem = document.getElementById(`${role}-name`);
+            const emailElem = document.getElementById(`${role}-email`);
+            if(nameElem) nameElem.innerText = sessionUser.name;
+            if(emailElem) emailElem.innerText = sessionUser.email;
+
+            // Injetar o HTML das configurações de forma limpa dentro do box correto
+            const targetSettingsBox = document.getElementById(`${role}-settings-box`);
+            const templateHtml = document.getElementById('settings-template').innerHTML;
+            targetSettingsBox.innerHTML = templateHtml;
+
+            // Ajustar visibilidade de abas conforme regras do papel logado
+            if (role === 'admin') {
+                targetSettingsBox.querySelectorAll('.adm-btn').forEach(b => b.classList.remove('hidden'));
+                targetSettingsBox.querySelectorAll('.staff-btn').forEach(b => b.classList.remove('hidden'));
+                targetSettingsBox.querySelector('#admin-event-creation-panel').classList.remove('hidden');
+            } else if (role === 'teacher') {
+                targetSettingsBox.querySelectorAll('.staff-btn').forEach(b => b.classList.remove('hidden'));
+            } else if (role === 'student') {
+                targetSettingsBox.querySelector('#profile-student-balance-box').classList.remove('hidden');
+            }
+
+            // Atualizar contadores iniciais
+            updateGlobalCounters();
+            refreshHistoryLists();
+            populateSelectors();
+            renderStudentPolls();
+            renderAdminPolls();
+            renderEventsMural();
+            updateNotifications();
+        }
+
+        // MUDANÇA: Soma de todos os pontos correntes + fundos centrais
+        function updateGlobalCounters() {
+            const users = JSON.parse(localStorage.getItem('edu_users'));
+            let totalNetworkPoints = 0;
+            
+            Object.keys(users).forEach(key => {
+                if(users[key].balance) {
+                    totalNetworkPoints += parseInt(users[key].balance);
+                }
+            });
+
+            // Atualiza em todos os painéis abertos
+            document.querySelectorAll('.global-network-counter').forEach(el => {
+                el.innerText = totalNetworkPoints + " pts";
+            });
+
+            // Atualiza saldo interno do Aluno caso esteja na aba configurações Perfil
+            if(sessionUser && users[sessionUser.email]) {
+                const liveBalance = users[sessionUser.email].balance || 0;
+                const balTab = document.getElementById('tab-student-balance-val');
+                if(balTab) balTab.innerText = liveBalance + " pts";
+            }
+
+            // Saldo da administração na aba economia
+            const ecoTotal = document.getElementById('economy-total-points');
+            if(ecoTotal && users["joao.paulo.lima23@escola.pr.gov.br"]) {
+                ecoTotal.innerText = users["joao.paulo.lima23@escola.pr.gov.br"].balance + " pts";
+            }
+        }
+
+        // MUDANÇA: Geração do Fundo Central travada por votação pública
+        function adminProposeGlobalPoints() {
+            const amountInput = document.getElementById('eco-add-global-amount');
+            const amount = parseInt(amountInput.value);
+
+            if (!amount || amount <= 0) {
+                alert("Insira uma quantidade de pontos válida.");
+                return;
+            }
+
+            let polls = JSON.parse(localStorage.getItem('edu_polls')) || [];
+            
+            const newSystemPoll = {
+                id: "injection_" + Date.now(),
+                type: "monetary_injection",
+                question: `Aprovar injeção de +${amount} pontos no fundo central da escola?`,
+                amountToInject: amount,
+                options: ["Sim", "Não"],
+                votes: { "Sim": 0, "Não": 0 },
+                voters: [],
+                active: true,
+                expiresAt: Date.now() + (24 * 60 * 60 * 1000) // 24 Horas vigentes
+            };
+
+            polls.unshift(newSystemPoll);
+            localStorage.setItem('edu_polls', JSON.stringify(polls));
+            amountInput.value = "";
+            alert("Plebiscito aberto com sucesso! Os fundos só serão liberados se a maioria votar 'Sim'.");
+            renderAdminPolls();
+        }
+
+        // Processamento automático ou manual do resultado das enquetes
+        function checkPollsExpiration() {
+            let polls = JSON.parse(localStorage.getItem('edu_polls')) || [];
+            let users = JSON.parse(localStorage.getItem('edu_users'));
+            let history = JSON.parse(localStorage.getItem('edu_history')) || [];
+            let changed = false;
+            let now = Date.now();
+
+            polls = polls.map(p => {
+                if (p.active && now > p.expiresAt) {
+                    p.active = false;
+                    changed = true;
+
+                    // Se for votação orçamentária, executa a regra demócratica
+                    if (p.type === "monetary_injection") {
+                        const sim = p.votes["Sim"] || 0;
+                        const nao = p.votes["Não"] || 0;
+
+                        if (sim > nao) {
+                            // Aprovado pela maioria
+                            users["joao.paulo.lima23@escola.pr.gov.br"].balance += p.amountToInject;
+                            p.resultMessage = `Aprovada (+${p.amountToInject} pts injetados)`;
+                            
+                            history.unshift({
+                                origin: "SISTEMA ELEITORAL",
+                                dest: "Fundo Central Admin",
+                                amount: p.amountToInject,
+                                reason: "Injeção aprovada por votação majoritária",
+                                time: new Date().toLocaleTimeString()
+                            });
+                        } else {
+                            // Reprovado ou Empate
+                            p.resultMessage = "Rejeitada pela comunidade escolar";
+                        }
+                    }
+                }
+                return p;
+            });
+
+            if (changed) {
+                localStorage.setItem('edu_polls', JSON.stringify(polls));
+                localStorage.setItem('edu_users', JSON.stringify(users));
+                localStorage.setItem('edu_history', JSON.stringify(history));
+                updateGlobalCounters();
+                refreshHistoryLists();
+            }
+        }
+
+        function forceClosePoll(id) {
+            let polls = JSON.parse(localStorage.getItem('edu_polls')) || [];
+            polls = polls.map(p => {
+                if (p.id === id) p.expiresAt = Date.now() - 1000;
+                return p;
+            });
+            localStorage.setItem('edu_polls', JSON.stringify(polls));
+            checkPollsExpiration();
+            renderAdminPolls();
+        }
+
+        // Renderizador de votações para os Alunos e Professores
+        function renderStudentPolls() {
+            const polls = JSON.parse(localStorage.getItem('edu_polls')) || [];
+            const container = document.getElementById('student-active-polls-list');
+            if(!container) return;
+
+            const activeOnes = polls.filter(p => p.active);
+
+            if(activeOnes.length === 0) {
+                container.innerHTML = `<p style="font-size:0.85rem; color:#64748b;">Nenhuma votação ocorrendo no momento.</p>`;
+                return;
+            }
+
+            container.innerHTML = activeOnes.map(p => {
+                const jáVotou = p.voters.includes(sessionUser.email);
+                
+                return `
+                    <div class="poll-card" style="border-left: 4px solid var(--warning);">
+                        <span class="time-badge">VOTAÇÃO OFICIAL</span>
+                        <p style="font-size:0.9rem; font-weight:600; margin:5px 0;">${p.question}</p>
+                        ${p.options.map(opt => {
+                            if(jáVotou) {
+                                const total = (p.votes["Sim"] || 0) + (p.votes["Não"] || 0) || 1;
+                                const pct = Math.round(((p.votes[opt] || 0) / total) * 100);
+                                return `
+                                    <div class="poll-option-wrapper">
+                                        <div class="poll-bar-bg">
+                                            <div class="poll-bar-fill" style="width: ${pct}%;"></div>
+                                            <div class="poll-text-info"><span>${opt}</span><span>${pct}% (${p.votes[opt]} votos)</span></div>
+                                        </div>
+                                    </div>`;
+                            } else {
+                                return `<button onclick="submitVote('${p.id}', '${opt}')" style="padding:6px; margin-top:5px; background:var(--seed-blue); font-size:0.85rem;">Votar em "${opt}"</button>`;
+                            }
+                        }).join('')}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function submitVote(pollId, option) {
+            let polls = JSON.parse(localStorage.getItem('edu_polls')) || [];
+            polls = polls.map(p => {
+                if (p.id === pollId && !p.voters.includes(sessionUser.email)) {
+                    p.votes[option] = (p.votes[option] || 0) + 1;
+                    p.voters.push(sessionUser.email);
+                }
+                return p;
+            });
+            localStorage.setItem('edu_polls', JSON.stringify(polls));
+            renderStudentPolls();
+            renderAdminPolls();
+        }
+
+        function renderAdminPolls() {
+            const polls = JSON.parse(localStorage.getItem('edu_polls')) || [];
+            const listContainer = document.getElementById('admin-polls-management-list');
+            if(!listContainer) return;
+
+            if(polls.length === 0) {
+                listContainer.innerHTML = '<p style="font-size:0.75rem; color:#64748b; padding:10px;">Sem registros de enquetes.</p>';
+                return;
+            }
+
+            listContainer.innerHTML = polls.map(p => {
+                return `
+                    <div style="font-size:0.8rem; padding:8px; border-bottom:1px solid #cbd5e1; background:#fff;">
+                        <strong>${p.question}</strong><br>
+                        Status: ${p.active ? `<span style="color:var(--warning)">Ativa</span> <button onclick="forceClosePoll('${p.id}')" style="width:auto; display:inline-block; padding:2px 6px; font-size:0.7rem; margin:0;">Apurar Agora 🔒</button>` : `<span style="color:var(--danger)">Encerrada</span>`}
+                        <br>Sim: ${p.votes["Sim"] || 0} | Não: ${p.votes["Não"] || 0}
+                        ${p.resultMessage ? `<br><b style="color:var(--success)">Resultado: ${p.resultMessage}</b>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Lógica de Transferência de Saldo Comum (Admin para Aluno específico)
+        function adminInjectPoints() {
+            const targetSelect = document.getElementById('eco-target-user');
+            const amountInput = document.getElementById('eco-add-amount');
+            const targetEmail = targetSelect.value;
+            const amount = parseInt(amountInput.value);
+
+            let users = JSON.parse(localStorage.getItem('edu_users'));
+
+            if(users["joao.paulo.lima23@escola.pr.gov.br"].balance < amount) {
+                alert("Saldo insuficiente no cofre da administração.");
+                return;
+            }
+
+            users["joao.paulo.lima23@escola.pr.gov.br"].balance -= amount;
+            users[targetEmail].balance = (users[targetEmail].balance || 0) + amount;
+
+            let history = JSON.parse(localStorage.getItem('edu_history')) || [];
+            history.unshift({
+                origin: "ADMINISTRAÇÃO (Fundo Central)",
+                dest: targetEmail,
+                amount: amount,
+                reason: "Aporte Financeiro Institucional",
+                time: new Date().toLocaleTimeString()
+            });
+
+            localStorage.setItem('edu_users', JSON.stringify(users));
+            localStorage.setItem('edu_history', JSON.stringify(history));
+            
+            amountInput.value = "";
+            alert("Pontos transferidos com sucesso!");
+            updateGlobalCounters();
+            refreshHistoryLists();
+        }
+
+        // Docente bonificando aluno
+        document.getElementById('transfer-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const targetSelect = document.getElementById('select-student');
+            const amountInput = document.getElementById('points-amount');
+            const reasonInput = document.getElementById('transfer-reason');
+
+            const targetEmail = targetSelect.value;
+            const amount = parseInt(amountInput.value);
+            const reason = reasonInput.value;
+
+            let users = JSON.parse(localStorage.getItem('edu_users'));
+            users[targetEmail].balance = (users[targetEmail].balance || 0) + amount;
+
+            let history = JSON.parse(localStorage.getItem('edu_history')) || [];
+            history.unshift({
+                origin: sessionUser.email,
+                dest: targetEmail,
+                amount: amount,
+                reason: reason,
+                time: new Date().toLocaleTimeString()
+            });
+
+            localStorage.setItem('edu_users', JSON.stringify(users));
+            localStorage.setItem('edu_history', JSON.stringify(history));
+
+            amountInput.value = "";
+            reasonInput.value = "";
+            alert("Pontuação lançada com êxito!");
+            updateGlobalCounters();
+            refreshHistoryLists();
+        });
+
+        // Aluno efetuando PIX para outro aluno
+        document.getElementById('student-pix-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const targetEmail = document.getElementById('pix-target-email').value.trim().toLowerCase();
+            const amount = parseInt(document.getElementById('pix-amount').value);
+            const reason = document.getElementById('pix-reason').value || "Transferência via Pix";
+
+            let users = JSON.parse(localStorage.getItem('edu_users'));
+
+            if (!users[targetEmail] || users[targetEmail].role !== 'student') {
+                alert("Chave Pix (E-mail) não encontrada ou não pertence a um estudante.");
+                return;
+            }
+            if (targetEmail === sessionUser.email) {
+                alert("Você não pode fazer um Pix para si mesmo.");
+                return;
+            }
+            if (users[sessionUser.email].balance < amount) {
+                alert("Saldo insuficiente para completar o Pix.");
+                return;
+            }
+
+            users[sessionUser.email].balance -= amount;
+            users[targetEmail].balance += amount;
+
+            let history = JSON.parse(localStorage.getItem('edu_history')) || [];
+            history.unshift({
+                origin: sessionUser.email,
+                dest: targetEmail,
+                amount: amount,
+                reason: "[⚡ PIX] " + reason,
+                time: new Date().toLocaleTimeString()
+            });
+
+            localStorage.setItem('edu_users', JSON.stringify(users));
+            localStorage.setItem('edu_history', JSON.stringify(history));
+
+            document.getElementById('pix-amount').value = "";
+            document.getElementById('pix-reason').value = "";
+            alert("⚡ Pix Escolar enviado instantaneamente!");
+            
+            updateGlobalCounters();
+            refreshHistoryLists();
+        });
+
+        // Troca de Abas internas das Configurações
+        function switchSettingTab(tabId, btnElement) {
+            const subScreen = btnElement.closest('.sub-screen');
+            subScreen.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            subScreen.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            subScreen.querySelector(`#${tabId}`).classList.remove('hidden');
+            btnElement.classList.add('active');
+        }
+
+        function toggleSection(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+
+        function toggleSettingsSection(role) {
+            document.getElementById(`${role}-settings-box`).classList.toggle('hidden');
+        }
+
+        function populateSelectors() {
+            const users = JSON.parse(localStorage.getItem('edu_users'));
+            const teacherSelect = document.getElementById('select-student');
+            const ecoSelect = document.getElementById('eco-target-user');
+            const bcSelect = document.getElementById('bc-target-user');
+
+            let studentOptions = "";
+            let allOptions = "<option value='all'>Todos os Membros</option>";
+
+            Object.keys(users).forEach(email => {
+                if(users[email].role === 'student') {
+                    studentOptions += `<option value="${email}">${convertEmailToName(email)} (${email})</option>`;
+                }
+                allOptions += `<option value="${email}">${convertEmailToName(email)}</option>`;
+            });
+
+            if(teacherSelect) teacherSelect.innerHTML = studentOptions;
+            if(ecoSelect) ecoSelect.innerHTML = studentOptions;
+            if(bcSelect) bcSelect.innerHTML = allOptions;
+
+            // Renderizar lista de gerenciamento de membros
+            const usersList = document.getElementById('tab-users-list');
+            if(usersList) {
+                usersList.innerHTML = Object.keys(users).map(email => `
+                    <li class="list-item" style="padding:6px; font-size:0.8rem;">
+                        <span>${convertEmailToName(email)} [${users[email].role}]</span>
+                        <button onclick="deleteAccount('${email}')" class="btn-danger" style="width:auto; margin:0; padding:2px 6px; font-size:0.7rem;">Excluir</button>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function deleteAccount(email) {
+            if(email === "joao.paulo.lima23@escola.pr.gov.br") {
+                alert("Impossível deletar o super administrador.");
+                return;
+            }
+            let users = JSON.parse(localStorage.getItem('edu_users'));
+            delete users[email];
+            localStorage.setItem('edu_users', JSON.stringify(users));
+            populateSelectors();
+            updateGlobalCounters();
+        }
+
+        function adminCreateUserEvent(e) {
+            e.preventDefault();
+            const email = document.getElementById('tab-new-email').value.trim().toLowerCase();
+            const pass = document.getElementById('tab-new-password').value;
+            const role = document.getElementById('tab-new-role').value;
+
+            let users = JSON.parse(localStorage.getItem('edu_users'));
+            if(users[email]) {
+                alert("Este e-mail institucional já está cadastrado.");
+                return;
+            }
+
+            users[email] = { role: role, pass: pass, balance: role === 'student' ? 0 : null, avatar: "" };
+            localStorage.setItem('edu_users', JSON.stringify(users));
+            
+            document.getElementById('tab-new-email').value = "";
+            document.getElementById('tab-new-password').value = "";
+            alert("Nova conta homologada com sucesso!");
+            populateSelectors();
+            updateGlobalCounters();
+        }
+
+        function refreshHistoryLists() {
+            const history = JSON.parse(localStorage.getItem('edu_history')) || [];
+            const globalList = document.getElementById('admin-global-history');
+            const studentList = document.getElementById('student-history-list');
+
+            if(globalList) {
+                globalList.innerHTML = history.map(h => `
+                    <li class="list-item">
+                        <div><b>De:</b> ${h.origin.split('@')[0]} ➡️ <b>Para:</b> ${h.dest.split('@')[0]}<br><small>${h.reason}</small></div>
+                        <strong style="color:var(--seed-blue)">+${h.amount} pts</strong>
+                    </li>
+                `).join('');
+            }
+
+            if(studentList && sessionUser) {
+                const filtered = history.filter(h => h.origin === sessionUser.email || h.dest === sessionUser.email);
+                studentList.innerHTML = filtered.map(h => {
+                    const isOut = h.origin === sessionUser.email;
+                    return `
+                        <li class="list-item">
+                            <div><b>${isOut ? 'Para' : 'De'}:</b> ${isOut ? h.dest.split('@')[0] : h.origin.split('@')[0]}<br><small>${h.reason} às ${h.time}</small></div>
+                            <strong style="color:${isOut ? 'var(--danger)' : 'var(--success)'}">${isOut ? '-' : '+'}${h.amount} pts</strong>
+                        </li>
+                    `;
+                }).join('');
+            }
+        }
+
+        function adminCreateCustomPoll() {
+            const q = document.getElementById('poll-question').value;
+            const opts = document.getElementById('poll-options').value.split(',');
+
+            if(!q || opts.length < 2) {
+                alert("Preencha a pergunta e ao menos duas opções separadas por vírgula.");
+                return;
+            }
+
+            let polls = JSON.parse(localStorage.getItem('edu_polls')) || [];
+            let optionsArr = opts.map(o => o.trim());
+            let votesObj = {};
+            optionsArr.forEach(o => votesObj[o] = 0);
+
+            polls.unshift({
+                id: "custom_" + Date.now(),
+                type: "custom",
+                question: q,
+                options: optionsArr,
+                votes: votesObj,
+                voters: [],
+                active: true,
+                expiresAt: Date.now() + (24 * 60 * 60 * 1000)
+            });
+
+            localStorage.setItem('edu_polls', JSON.stringify(polls));
+            document.getElementById('poll-question').value = "";
+            document.getElementById('poll-options').value = "";
+            alert("Votação customizada aberta!");
+            renderAdminPolls();
+        }
+
+        function adminCreateEvent() {
+            const title = document.getElementById('event-title').value;
+            const date = document.getElementById('event-date').value;
+            const desc = document.getElementById('event-desc').value;
+
+            if(!title || !date) {
+                alert("Preencha o título e a data do evento.");
+                return;
+            }
+
+            let events = JSON.parse(localStorage.getItem('edu_events')) || [];
+            events.unshift({ title, date, desc });
+            localStorage.setItem('edu_events', JSON.stringify(events));
+
+            document.getElementById('event-title').value = "";
+            document.getElementById('event-desc').value = "";
+            alert("Mural atualizado com o novo evento!");
+            renderEventsMural();
+        }
+
+        function renderEventsMural() {
+            const events = JSON.parse(localStorage.getItem('edu_events')) || [];
+            const container = document.getElementById('global-events-mural-list');
+            if(!container) return;
+
+            if(events.length === 0) {
+                container.innerHTML = '<p style="font-size:0.8rem; color:#64748b;">Sem eventos programados.</p>';
+                return;
+            }
+
+            container.innerHTML = events.map(ev => `
+                <div style="background:#fff; border:1px solid #cbd5e1; padding:10px; border-radius:6px; margin-bottom:8px; font-size:0.8rem;">
+                    <span class="time-badge">${ev.date}</span>
+                    <h5 style="margin:2px 0; font-size:0.85rem; color:var(--primary);">${ev.title}</h5>
+                    <p style="color:#64748b; font-size:0.75rem;">${ev.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function adminSendBroadcast() {
+            const target = document.getElementById('bc-target-user').value;
+            const msg = document.getElementById('bc-message').value;
+
+            if(!msg) return;
+
+            let notifs = JSON.parse(localStorage.getItem('edu_notifications')) || [];
+            notifs.unshift({ target, msg, read: false, id: Date.now() });
+            localStorage.setItem('edu_notifications', JSON.stringify(notifs));
+
+            document.getElementById('bc-message').value = "";
+            alert("Notificação enviada em broadcast!");
+            updateNotifications();
+        }
+
+        function updateNotifications() {
+            if (!sessionUser) return;
+            const notifs = JSON.parse(localStorage.getItem('edu_notifications')) || [];
+            const filtered = notifs.filter(n => n.target === 'all' || n.target === sessionUser.email);
+
+            const countElem = document.getElementById(`${sessionUser.role}-notif-count`);
+            if(countElem) countElem.innerText = filtered.length;
+
+            const listElem = document.getElementById(`${sessionUser.role}-notif-list`);
+            if(listElem) {
+                listElem.innerHTML = filtered.map(n => `<li class="list-item" style="font-size:0.8rem; background:#fff;">🔔 ${n.msg}</li>`).join('');
+            }
+        }
+
+        function clearNotifs() {
+            let notifs = JSON.parse(localStorage.getItem('edu_notifications')) || [];
+            // Remove as notificações destinadas a ele
+            notifs = notifs.filter(n => n.target !== 'all' && n.target !== sessionUser.email);
+            localStorage.setItem('edu_notifications', JSON.stringify(notifs));
+            updateNotifications();
+        }
+
+        function saveLocalAvatar() {
+            const url = document.getElementById('avatar-url-input').value.trim();
+            if(!url) return;
+            
+            let users = JSON.parse(localStorage.getItem('edu_users'));
+            users[sessionUser.email].avatar = url;
+            localStorage.setItem('edu_users', JSON.stringify(users));
+            
+            alert("Foto salva! Entre novamente para ver as alterações gráficas aplicadas.");
+            location.reload();
+        }
+
+        function logout() {
+            sessionUser = null;
+            document.getElementById('admin-screen').classList.add('hidden');
+            document.getElementById('teacher-screen').classList.add('hidden');
+            document.getElementById('student-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
